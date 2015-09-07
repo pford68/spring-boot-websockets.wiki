@@ -8,6 +8,7 @@
   * I think a method would tend to be both:  you want published messages would have to be broadcast to subscribers.
 1. Create a websocket configuration.
 1. Create the typical Spring Boot driver class. 
+1. Create tbe client.
 
 
 ### Dependencies
@@ -64,4 +65,34 @@ dependencies {
     }
     ```
 
+### POJOs
+* They don't require any annotations.
+
+
+### Client Highlights
+* Use Stomp.js as well as sockjs
+* At first, check whether a socket exists.
+  * If it does, disconnect.
+* Connect to the websocket
+  
+   ```javascript
+   var socket = new SockJS('/hello');
+            stompClient = Stomp.over(socket);
+            stompClient.connect({}, function(frame) {
+                setConnected(true);
+                console.log('Connected: ' + frame);
+                stompClient.subscribe('/topic/greetings', function(greeting){
+                    showGreeting(JSON.parse(greeting.body).content);
+                });
+            });
+   ``` 
+   1. Use the base path in a SockJS constructor to create a new socket to that domain. 
+   1. Then call Stomp.over, taking that socket as input
+   1. In the connect callback, subscribe the topic that you want to listed to, which should match a topic contained in the`@sendTo`` annotation of one of the endpoints.
+      * The subscribe call itself takes a callback, the response to published message.
+      * In this example, the callback prints the message to the innerHTML of a DIV.
+
+* Publish message to the endpoint with the ``send()`` method of StompClient.
+  * It is an instance method.
+  * In this case, the base path that you publish to is the application prefix ("app" in this example) configured in the websocket configuration, and the endpoint is the value of the ``@MessageMapping`` annotation for the endpoint that you want to publish to.
 
