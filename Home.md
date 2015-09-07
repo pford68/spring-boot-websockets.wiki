@@ -46,6 +46,7 @@ dependencies {
 * Also annotate it with ``@EnableWebSocketMessageBroker``.
 * The class should extend AbstractWebSocketMessageBrokerConfigurer.
   * Override configureMessageBroker() to set the base path for the websocket endpoints.
+
     ```java
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
@@ -53,7 +54,9 @@ dependencies {
         registry.setApplicationDestinationPrefixes("/app");
     }
     ```
+
   * Override registerStompEndpoints() to set the path to each endpoint. 
+
     ```java
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
